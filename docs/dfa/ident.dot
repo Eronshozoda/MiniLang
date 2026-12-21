@@ -1,0 +1,9 @@
+digraph IDENT {
+  rankdir=LR;
+  node [shape=circle];
+  1 [shape=doublecircle];
+  start [shape=point]; start -> 0;
+  0 -> 1 [label="letter"];
+  1 -> 1 [label="digit"];
+  1 -> 1 [label="letter"];
+}

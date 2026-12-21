@@ -3,7 +3,16 @@ import pytest
 from errors import ParseError
 from lexer.lexer import tokenize
 from parsing.ast_nodes import (
-    Assign, BinOp, Compare, If, Number, Print, Program, UnaryOp, Var, While,
+    Assign,
+    BinOp,
+    Compare,
+    If,
+    Number,
+    Print,
+    Program,
+    UnaryOp,
+    Var,
+    While,
 )
 from parsing.parser import Parser
 from parsing.tree_printer import format_ast
@@ -101,3 +110,50 @@ def test_error_has_position():
 def test_tree_printer_contains_nodes():
     out = format_ast(parse("x = 1 + 2;"))
     assert "Program" in out and "Assign" in out and "BinOp" in out
+
+
+def test_empty_program():
+    assert parse("") == Program([])
+
+
+def test_nested_parentheses():
+    assert parse("x = ((1));").statements[0].value == Number(1)
+
+
+def test_double_unary_minus():
+    assert parse("x = --1;").statements[0].value == UnaryOp("-", UnaryOp("-", Number(1)))
+
+
+def test_modulo_has_term_precedence():
+    assert parse("x = 1 + 5 % 2;").statements[0].value == BinOp(
+        "+", Number(1), BinOp("%", Number(5), Number(2))
+    )
+
+
+def test_multiple_statements_order():
+    prog = parse("a = 1; b = 2; print(a);")
+    assert [type(s).__name__ for s in prog.statements] == ["Assign", "Assign", "Print"]
+
+
+def test_else_without_if_is_error():
+    with pytest.raises(ParseError):
+        parse("else { x = 1; }")
+
+
+def test_missing_block_braces():
+    with pytest.raises(ParseError, match="ожидалось '\\{'"):
+        parse("while (1 < 2) x = 1;")
+
+
+def test_print_requires_parentheses():
+    with pytest.raises(ParseError):
+        parse("print 1;")
+
+
+def test_assignment_requires_equals():
+    with pytest.raises(ParseError, match="ожидалось '='"):
+        parse("x 1;")
+
+
+def test_empty_block_allowed():
+    assert parse("while (1 < 2) { }").statements[0].body == []

@@ -5,6 +5,7 @@
 Метод longest_match реализует принцип МАКСИМАЛЬНОГО СОВПАДЕНИЯ
 (maximal munch): берём самый длинный префикс, который автомат принимает.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -87,7 +88,7 @@ NUMBER_DFA = DFA(
     transitions={
         (0, "digit"): 1,
         (1, "digit"): 1,
-        (1, "dot"): 2,    # после точки обязательна цифра
+        (1, "dot"): 2,  # после точки обязательна цифра
         (2, "digit"): 3,
         (3, "digit"): 3,
     },

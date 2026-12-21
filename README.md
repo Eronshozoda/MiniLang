@@ -18,6 +18,8 @@
     python main.py                               # REPL
     python main.py --turing increment --tape 1011
     pytest
+    python verify.py --tests                     # самопроверка по требованиям задания
+    python docs/make_diagrams.py                 # PNG-диаграммы DFA в docs/dfa/ (нужен Graphviz)
 
 ## Язык
 Ключевые слова: `if else while print`. Операторы: `+ - * / %`, `= == != < > <= >=`. Комментарии: `# ...`.

@@ -1,4 +1,5 @@
 """Типы токенов и словарь языка MiniLang."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -66,8 +67,12 @@ OPERATORS: dict[str, TokenType] = {
 }
 
 RELOPS = {
-    TokenType.EQ, TokenType.NEQ, TokenType.LT,
-    TokenType.GT, TokenType.LE, TokenType.GE,
+    TokenType.EQ,
+    TokenType.NEQ,
+    TokenType.LT,
+    TokenType.GT,
+    TokenType.LE,
+    TokenType.GE,
 }
 
 

@@ -4,6 +4,7 @@
 для сообщений об ошибках и не участвует в сравнении (compare=False),
 поэтому в тестах можно сравнивать деревья структурно.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field

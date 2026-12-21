@@ -1,5 +1,6 @@
 """Сквозные тесты: весь конвейер через CLI. Ключевой тест — отличие
 «синтаксис корректен» от «программа выполняется»."""
+
 import main
 
 
@@ -31,10 +32,10 @@ def test_runtime_error_exit_code(tmp_path, capsys):
 
 def test_syntax_valid_but_runtime_fails(tmp_path, capsys):
     code = "print(1);\nx = 1 / 0;\n"
-    assert run_cli(tmp_path, code, "--check") == 0          # грамматика соблюдена
+    assert run_cli(tmp_path, code, "--check") == 0  # грамматика соблюдена
     out = capsys.readouterr().out
     assert "корректен" in out and "1\n" not in out.replace("инструкций верхнего уровня: 2", "")
-    assert run_cli(tmp_path, code) == 1                      # но выполнение падает
+    assert run_cli(tmp_path, code) == 1  # но выполнение падает
 
 
 def test_check_does_not_execute(tmp_path, capsys):

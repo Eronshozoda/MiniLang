@@ -36,7 +36,15 @@ def test_float_and_int_numbers():
 
 def test_comments_and_whitespace_skipped():
     assert types("x = 1; # комментарий\n  y = 2;") == [
-        T.ID, T.ASSIGN, T.NUMBER, T.SEMI, T.ID, T.ASSIGN, T.NUMBER, T.SEMI, T.EOF,
+        T.ID,
+        T.ASSIGN,
+        T.NUMBER,
+        T.SEMI,
+        T.ID,
+        T.ASSIGN,
+        T.NUMBER,
+        T.SEMI,
+        T.EOF,
     ]
 
 
@@ -76,3 +84,47 @@ def test_dfa_longest_match_number():
 def test_dfa_exports_for_report():
     assert "digraph" in IDENT_DFA.to_dot()
     assert "δ(" in NUMBER_DFA.to_table()
+
+
+def test_multiline_positions():
+    toks = tokenize("a\n\nb")
+    assert (toks[1].line, toks[1].col) == (3, 1)
+
+
+def test_all_delimiters():
+    assert types("( ) { } ;") == [T.LPAREN, T.RPAREN, T.LBRACE, T.RBRACE, T.SEMI, T.EOF]
+
+
+def test_arithmetic_operators():
+    assert types("+ - * / %") == [T.PLUS, T.MINUS, T.STAR, T.SLASH, T.PERCENT, T.EOF]
+
+
+def test_identifier_with_underscore_and_digits():
+    tok = tokenize("_tmp1")[0]
+    assert tok.type == T.ID and tok.value == "_tmp1"
+
+
+def test_no_spaces_needed():
+    assert types("x=1+2;") == [
+        T.ID,
+        T.ASSIGN,
+        T.NUMBER,
+        T.PLUS,
+        T.NUMBER,
+        T.SEMI,
+        T.EOF,
+    ]
+
+
+def test_comment_at_end_without_newline():
+    assert types("x = 1; # конец") == [T.ID, T.ASSIGN, T.NUMBER, T.SEMI, T.EOF]
+
+
+def test_non_ascii_letter_is_error():
+    with pytest.raises(LexError):
+        tokenize("ж = 1;")
+
+
+def test_eof_position():
+    eof = tokenize("x\n")[-1]
+    assert eof.type == T.EOF and eof.line == 2

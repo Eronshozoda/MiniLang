@@ -4,6 +4,7 @@
 Лента бесконечна в обе стороны (хранится словарём позиция -> символ).
 Переход: (состояние, символ) -> (новое_состояние, что_записать, сдвиг L/R/N).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -57,5 +58,7 @@ class TuringMachine:
         if trace:
             log.append(self._render(tape, head, state))
         used = sorted(p for p, s in tape.items() if s != self.blank)
-        result = "".join(tape.get(p, self.blank) for p in range(used[0], used[-1] + 1)) if used else ""
+        result = (
+            "".join(tape.get(p, self.blank) for p in range(used[0], used[-1] + 1)) if used else ""
+        )
         return TMResult(result, state, state in self.halt_states, steps, log)

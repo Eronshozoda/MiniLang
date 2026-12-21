@@ -3,6 +3,7 @@
 Алгоритм: на каждой позиции запускаем все DFA и выбираем самое длинное
 совпадение (maximal munch). Пробелы и комментарии `# ...` пропускаются.
 """
+
 from __future__ import annotations
 
 from errors import LexError
@@ -52,9 +53,7 @@ class Lexer:
             if length > best_len:
                 best_len, best_dfa = length, dfa
         if best_dfa is None:
-            raise LexError(
-                f"неизвестный символ {self.source[self.pos]!r}", self.line, self.col
-            )
+            raise LexError(f"неизвестный символ {self.source[self.pos]!r}", self.line, self.col)
         lexeme = self.source[self.pos : self.pos + best_len]
         if best_dfa is NUMBER_DFA:
             ttype = TokenType.NUMBER

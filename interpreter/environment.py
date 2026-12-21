@@ -1,4 +1,5 @@
 """Таблица символов: имя переменной -> значение."""
+
 from __future__ import annotations
 
 from errors import MiniRuntimeError

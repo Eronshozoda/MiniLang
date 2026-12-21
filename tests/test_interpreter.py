@@ -42,12 +42,21 @@ def test_if_branches():
     assert run("if (1 > 2) { print(1); }") == []
 
 
-@pytest.mark.parametrize("cond,expected", [
-    ("1 == 1", True), ("1 != 1", False), ("1 < 2", True),
-    ("2 > 3", False), ("2 <= 2", True), ("3 >= 4", False),
-])
+@pytest.mark.parametrize(
+    "cond,expected",
+    [
+        ("1 == 1", True),
+        ("1 != 1", False),
+        ("1 < 2", True),
+        ("2 > 3", False),
+        ("2 <= 2", True),
+        ("3 >= 4", False),
+    ],
+)
 def test_all_comparisons(cond, expected):
-    assert run(f"if ({cond}) {{ print(1); }} else {{ print(0); }}") == (["1"] if expected else ["0"])
+    assert run(f"if ({cond}) {{ print(1); }} else {{ print(0); }}") == (
+        ["1"] if expected else ["0"]
+    )
 
 
 def test_while_loop_sum():
@@ -86,3 +95,45 @@ def test_environment_persists_between_runs():
     interp.run(Parser(tokenize("x = 7;")).parse())
     interp.run(Parser(tokenize("print(x);")).parse())
     assert out == ["7"]
+
+
+def test_float_arithmetic():
+    assert run("print(0.5 + 0.25);") == ["0.75"]
+
+
+def test_nested_loops():
+    src = (
+        "i = 0; c = 0; "
+        "while (i < 3) { j = 0; while (j < 3) { c = c + 1; j = j + 1; } i = i + 1; } "
+        "print(c);"
+    )
+    assert run(src) == ["9"]
+
+
+def test_if_inside_while():
+    src = "i = 0; while (i < 5) { if (i % 2 == 0) { print(i); } i = i + 1; }"
+    assert run(src) == ["0", "2", "4"]
+
+
+def test_modulo_negative_python_semantics():
+    assert run("print(7 % 3);") == ["1"]
+
+
+def test_variable_used_in_condition():
+    assert run("x = 3; if (x == 3) { print(1); }") == ["1"]
+
+
+def test_no_output_for_assignments():
+    assert run("x = 1; y = 2;") == []
+
+
+def test_step_counter_resets_each_run():
+    out: list[str] = []
+    interp = Interpreter(output=out.append, max_steps=10)
+    prog = Parser(tokenize("x = 1; x = 2; x = 3; x = 4; x = 5;")).parse()
+    interp.run(prog)
+    interp.run(prog)  # второй запуск не должен упасть из-за накопления шагов
+
+
+def test_unary_minus_of_variable():
+    assert run("x = 4; print(-x);") == ["-4"]

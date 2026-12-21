@@ -9,6 +9,7 @@
     python main.py                                  # REPL
     python main.py --turing increment --tape 1011   # демо машины Тьюринга
 """
+
 from __future__ import annotations
 
 import argparse
@@ -17,7 +18,6 @@ import sys
 from errors import MiniLangError
 from interpreter.interpreter import Interpreter
 from lexer.lexer import tokenize
-from parsing.ast_nodes import Program
 from parsing.parser import Parser
 from parsing.tree_printer import format_ast
 from turing.examples import MACHINES
@@ -25,8 +25,8 @@ from turing.examples import MACHINES
 
 def compile_source(source: str):
     """Фазы анализа (без выполнения): текст -> токены -> AST."""
-    tokens = tokenize(source)          # модуль 1
-    program = Parser(tokens).parse()   # модуль 2
+    tokens = tokenize(source)  # модуль 1
+    program = Parser(tokens).parse()  # модуль 2
     return tokens, program
 
 
@@ -67,7 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("file", nargs="?", help="файл программы (.ml); без него — REPL")
     ap.add_argument("--tokens", action="store_true", help="показать токены")
     ap.add_argument("--ast", action="store_true", help="показать AST")
-    ap.add_argument("--check", action="store_true", help="только проверка синтаксиса, без выполнения")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="только проверка синтаксиса, без выполнения",
+    )
     ap.add_argument("--max-steps", type=int, default=100_000, help="лимит шагов выполнения")
     ap.add_argument("--turing", choices=sorted(MACHINES), help="демо машины Тьюринга")
     ap.add_argument("--tape", help="входная лента для --turing")
@@ -93,8 +97,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.ast:
             print(format_ast(program))
         if args.check:
-            print(f"Синтаксис корректен (инструкций верхнего уровня: {len(program.statements)}). "
-                  "Программа НЕ выполнялась.")
+            print(
+                f"Синтаксис корректен (инструкций верхнего уровня: {len(program.statements)}). "
+                "Программа НЕ выполнялась."
+            )
             return 0
         Interpreter(max_steps=args.max_steps).run(program)  # модуль 3
     except MiniLangError as err:

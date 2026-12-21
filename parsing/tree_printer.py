@@ -1,4 +1,5 @@
 """Вывод AST в консоль с отступами (универсально, через dataclasses.fields)."""
+
 from __future__ import annotations
 
 from dataclasses import fields, is_dataclass

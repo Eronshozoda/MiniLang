@@ -3,6 +3,7 @@
 Для каждого класса узла есть метод visit_<ИмяКласса>. Диспетчеризация —
 в методе visit(). Защита от бесконечных циклов — счётчик шагов.
 """
+
 from __future__ import annotations
 
 import operator
@@ -11,13 +12,25 @@ from typing import Any, Callable
 from errors import MiniRuntimeError
 from interpreter.environment import Environment
 from parsing.ast_nodes import (
-    Assign, BinOp, Compare, If, Number, Print, Program, UnaryOp, Var, While,
+    Assign,
+    BinOp,
+    Compare,
+    If,
+    Number,
+    Print,
+    Program,
+    UnaryOp,
+    Var,
+    While,
 )
 
 _COMPARE: dict[str, Callable[[Any, Any], bool]] = {
-    "==": operator.eq, "!=": operator.ne,
-    "<": operator.lt, ">": operator.gt,
-    "<=": operator.le, ">=": operator.ge,
+    "==": operator.eq,
+    "!=": operator.ne,
+    "<": operator.lt,
+    ">": operator.gt,
+    "<=": operator.le,
+    ">=": operator.ge,
 }
 
 
@@ -49,7 +62,8 @@ class Interpreter:
         self.steps += 1
         if self.steps > self.max_steps:
             raise MiniRuntimeError(
-                f"превышен лимит шагов ({self.max_steps}), возможен бесконечный цикл", line
+                f"превышен лимит шагов ({self.max_steps}), возможен бесконечный цикл",
+                line,
             )
 
     def _exec_block(self, stmts: list) -> None:

@@ -1,0 +1,12 @@
+digraph NUMBER {
+  rankdir=LR;
+  node [shape=circle];
+  1 [shape=doublecircle];
+  3 [shape=doublecircle];
+  start [shape=point]; start -> 0;
+  0 -> 1 [label="digit"];
+  1 -> 1 [label="digit"];
+  1 -> 2 [label="dot"];
+  2 -> 3 [label="digit"];
+  3 -> 3 [label="digit"];
+}
