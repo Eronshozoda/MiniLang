@@ -72,32 +72,32 @@ def test_float_literal():
 
 
 def test_missing_semicolon():
-    with pytest.raises(ParseError, match="ожидалось ';'"):
+    with pytest.raises(ParseError, match="expected ';'"):
         parse("x = 1 y = 2;")
 
 
 def test_missing_expression():
-    with pytest.raises(ParseError, match="ожидалось выражение"):
+    with pytest.raises(ParseError, match="expected an expression"):
         parse("x = ;")
 
 
 def test_unclosed_block():
-    with pytest.raises(ParseError, match="конец файла"):
+    with pytest.raises(ParseError, match="end of file"):
         parse("while (1 < 2) { x = 1;")
 
 
 def test_missing_closing_paren():
-    with pytest.raises(ParseError, match="ожидалось '\\)'"):
+    with pytest.raises(ParseError, match="expected '\\)'"):
         parse("x = (1 + 2;")
 
 
 def test_condition_needs_comparison():
-    with pytest.raises(ParseError, match="оператор сравнения"):
+    with pytest.raises(ParseError, match="comparison operator"):
         parse("if (x) { y = 1; }")
 
 
 def test_statement_cannot_start_with_number():
-    with pytest.raises(ParseError, match="ожидалась инструкция"):
+    with pytest.raises(ParseError, match="expected a statement"):
         parse("5 = x;")
 
 
@@ -141,7 +141,7 @@ def test_else_without_if_is_error():
 
 
 def test_missing_block_braces():
-    with pytest.raises(ParseError, match="ожидалось '\\{'"):
+    with pytest.raises(ParseError, match="expected '\\{'"):
         parse("while (1 < 2) x = 1;")
 
 
@@ -151,7 +151,7 @@ def test_print_requires_parentheses():
 
 
 def test_assignment_requires_equals():
-    with pytest.raises(ParseError, match="ожидалось '='"):
+    with pytest.raises(ParseError, match="expected '='"):
         parse("x 1;")
 
 

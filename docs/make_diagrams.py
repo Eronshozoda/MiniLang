@@ -1,6 +1,6 @@
-"""Строит диаграммы DFA (PNG) в docs/dfa/. Нужен установленный Graphviz (команда `dot`).
+"""Builds DFA diagrams (PNG) in docs/dfa/. Requires Graphviz to be installed (the `dot` command).
 
-Запуск из корня проекта:  python docs/make_diagrams.py
+Run from the project root:  python docs/make_diagrams.py
 """
 
 from __future__ import annotations
@@ -26,9 +26,9 @@ def main() -> int:
         if shutil.which("dot"):
             png = dot_file.with_suffix(".png")
             subprocess.run(["dot", "-Tpng", str(dot_file), "-o", str(png)], check=True)
-            print("создано:", png)
+            print("created:", png)
         else:
-            print("Graphviz не найден: создан только", dot_file)
+            print("Graphviz not found: only created", dot_file)
     return 0
 
 

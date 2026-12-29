@@ -1,7 +1,7 @@
-"""Интерпретатор: обход AST по паттерну Visitor.
+"""Interpreter: walks the AST using the Visitor pattern.
 
-Для каждого класса узла есть метод visit_<ИмяКласса>. Диспетчеризация —
-в методе visit(). Защита от бесконечных циклов — счётчик шагов.
+Every node class has a method visit_<ClassName>. Dispatch happens
+in visit(). Infinite loops are guarded against by a step counter.
 """
 
 from __future__ import annotations
@@ -46,23 +46,23 @@ class Interpreter:
         self.env = env or Environment()
         self.steps = 0
 
-    # ---------- публичный интерфейс ----------
+    # ---------- public interface ----------
     def run(self, program: Program) -> None:
         self.steps = 0
         self.visit(program)
 
-    # ---------- диспетчер Visitor ----------
+    # ---------- Visitor dispatcher ----------
     def visit(self, node: Any) -> Any:
         method = getattr(self, f"visit_{type(node).__name__}", None)
         if method is None:
-            raise MiniRuntimeError(f"неизвестный узел AST: {type(node).__name__}")
+            raise MiniRuntimeError(f"unknown AST node: {type(node).__name__}")
         return method(node)
 
     def _tick(self, line: int = 0) -> None:
         self.steps += 1
         if self.steps > self.max_steps:
             raise MiniRuntimeError(
-                f"превышен лимит шагов ({self.max_steps}), возможен бесконечный цикл",
+                f"step limit exceeded ({self.max_steps}), possible infinite loop",
                 line,
             )
 
@@ -70,7 +70,7 @@ class Interpreter:
         for stmt in stmts:
             self.visit(stmt)
 
-    # ---------- инструкции ----------
+    # ---------- statements ----------
     def visit_Program(self, node: Program) -> None:
         self._exec_block(node.statements)
 
@@ -91,10 +91,10 @@ class Interpreter:
 
     def visit_While(self, node: While) -> None:
         while self.visit(node.condition):
-            self._tick(node.line)  # тик на каждой итерации, даже при пустом теле
+            self._tick(node.line)  # tick on every iteration, even with an empty body
             self._exec_block(node.body)
 
-    # ---------- выражения ----------
+    # ---------- expressions ----------
     def visit_Number(self, node: Number) -> int | float:
         return node.value
 
@@ -117,8 +117,8 @@ class Interpreter:
         if op == "*":
             return left * right
         if op in ("/", "%") and right == 0:
-            what = "деление" if op == "/" else "остаток от деления"
-            raise MiniRuntimeError(f"{what} на ноль", node.line)
+            what = "division" if op == "/" else "modulo"
+            raise MiniRuntimeError(f"{what} by zero", node.line)
         if op == "/":
             # 6/3 -> 2 (int), 7/2 -> 3.5 (float)
             if isinstance(left, int) and isinstance(right, int) and left % right == 0:
@@ -126,4 +126,4 @@ class Interpreter:
             return left / right
         if op == "%":
             return left % right
-        raise MiniRuntimeError(f"неизвестный оператор '{op}'", node.line)
+        raise MiniRuntimeError(f"unknown operator '{op}'", node.line)

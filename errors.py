@@ -1,16 +1,16 @@
-"""Иерархия ошибок MiniLang.
+"""Error hierarchy for MiniLang.
 
-Каждая стадия конвейера бросает СВОЮ ошибку. Это позволяет main.py
-отличить лексическую ошибку от синтаксической и от ошибки выполнения.
+Every stage of the pipeline raises ITS OWN error. This lets main.py
+tell a lexical error from a syntax error and from a runtime error.
 """
 
 from __future__ import annotations
 
 
 class MiniLangError(Exception):
-    """Базовая ошибка с позицией в исходном коде."""
+    """Base error carrying a position in the source code."""
 
-    kind = "Ошибка"
+    kind = "Error"
 
     def __init__(self, message: str, line: int | None = None, col: int | None = None):
         super().__init__(message)
@@ -21,18 +21,18 @@ class MiniLangError(Exception):
     def __str__(self) -> str:
         loc = ""
         if self.line:
-            loc = f" (строка {self.line}"
-            loc += f", столбец {self.col})" if self.col else ")"
+            loc = f" (line {self.line}"
+            loc += f", column {self.col})" if self.col else ")"
         return f"{self.kind}: {self.message}{loc}"
 
 
 class LexError(MiniLangError):
-    kind = "Лексическая ошибка"
+    kind = "Lexical error"
 
 
 class ParseError(MiniLangError):
-    kind = "Синтаксическая ошибка"
+    kind = "Syntax error"
 
 
 class MiniRuntimeError(MiniLangError):
-    kind = "Ошибка выполнения"
+    kind = "Runtime error"

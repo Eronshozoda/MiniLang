@@ -1,7 +1,7 @@
-"""Лексический анализатор: текст программы -> список токенов.
+"""Lexical analyzer: program text -> list of tokens.
 
-Алгоритм: на каждой позиции запускаем все DFA и выбираем самое длинное
-совпадение (maximal munch). Пробелы и комментарии `# ...` пропускаются.
+Algorithm: at every position we run all DFAs and pick the longest
+match (maximal munch). Whitespace and `# ...` comments are skipped.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ class Lexer:
         self.line = 1
         self.col = 1
 
-    # --- служебное: сдвиг позиции с учётом строк/столбцов ---
+    # --- helper: advance the position, tracking lines and columns ---
     def _advance(self, count: int = 1) -> None:
         for _ in range(count):
             if self.source[self.pos] == "\n":
@@ -38,7 +38,7 @@ class Lexer:
             ch = text[self.pos]
             if ch.isspace():
                 self._advance()
-            elif ch == "#":  # комментарий до конца строки
+            elif ch == "#":  # comment until the end of the line
                 while self.pos < n and text[self.pos] != "\n":
                     self._advance()
             else:
@@ -53,12 +53,12 @@ class Lexer:
             if length > best_len:
                 best_len, best_dfa = length, dfa
         if best_dfa is None:
-            raise LexError(f"неизвестный символ {self.source[self.pos]!r}", self.line, self.col)
+            raise LexError(f"unknown character {self.source[self.pos]!r}", self.line, self.col)
         lexeme = self.source[self.pos : self.pos + best_len]
         if best_dfa is NUMBER_DFA:
             ttype = TokenType.NUMBER
         elif best_dfa is IDENT_DFA:
-            ttype = KEYWORDS.get(lexeme, TokenType.ID)  # ключевое слово или имя
+            ttype = KEYWORDS.get(lexeme, TokenType.ID)  # keyword or name
         else:
             ttype = OPERATORS[lexeme]
         token = Token(ttype, lexeme, self.line, self.col)
@@ -67,5 +67,5 @@ class Lexer:
 
 
 def tokenize(source: str) -> list[Token]:
-    """Публичный интерфейс модуля: tokenize(source) -> list[Token]."""
+    """Public interface of the module: tokenize(source) -> list[Token]."""
     return Lexer(source).tokenize()

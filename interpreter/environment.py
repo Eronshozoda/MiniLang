@@ -1,4 +1,4 @@
-"""Таблица символов: имя переменной -> значение."""
+"""Symbol table: variable name -> value."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ class Environment:
 
     def get(self, name: str, line: int = 0) -> int | float:
         if name not in self._vars:
-            raise MiniRuntimeError(f"необъявленная переменная '{name}'", line)
+            raise MiniRuntimeError(f"undeclared variable '{name}'", line)
         return self._vars[name]
 
     def snapshot(self) -> dict[str, int | float]:

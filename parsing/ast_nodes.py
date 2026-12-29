@@ -1,8 +1,8 @@
-"""Узлы абстрактного синтаксического дерева (AST).
+"""Nodes of the abstract syntax tree (AST).
 
-Это КОНТРАКТ между парсером и интерпретатором. Поле `line` нужно только
-для сообщений об ошибках и не участвует в сравнении (compare=False),
-поэтому в тестах можно сравнивать деревья структурно.
+This is the CONTRACT between the parser and the interpreter. The `line` field is only
+needed for error messages and does not take part in comparison (compare=False),
+so tests can compare trees structurally.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ def _pos() -> int:
     return field(default=0, compare=False, repr=False)
 
 
-# ----- выражения -----
+# ----- expressions -----
 @dataclass
 class Number:
     value: Union[int, float]
@@ -53,7 +53,7 @@ class Compare:
 Expr = Union[Number, Var, UnaryOp, BinOp]
 
 
-# ----- инструкции -----
+# ----- statements -----
 @dataclass
 class Assign:
     name: str

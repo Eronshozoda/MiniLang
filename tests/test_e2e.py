@@ -1,5 +1,5 @@
-"""Сквозные тесты: весь конвейер через CLI. Ключевой тест — отличие
-«синтаксис корректен» от «программа выполняется»."""
+"""End-to-end tests: the whole pipeline through the CLI. The key test is the difference
+between "syntax is correct" and "the program runs"."""
 
 import main
 
@@ -17,25 +17,25 @@ def test_valid_program(tmp_path, capsys):
 
 def test_lexical_error_exit_code(tmp_path, capsys):
     assert run_cli(tmp_path, "x = 5 @ 3;") == 1
-    assert "Лексическая ошибка" in capsys.readouterr().err
+    assert "Lexical error" in capsys.readouterr().err
 
 
 def test_syntax_error_exit_code(tmp_path, capsys):
     assert run_cli(tmp_path, "x = ;") == 1
-    assert "Синтаксическая ошибка" in capsys.readouterr().err
+    assert "Syntax error" in capsys.readouterr().err
 
 
 def test_runtime_error_exit_code(tmp_path, capsys):
     assert run_cli(tmp_path, "x = 1 / 0;") == 1
-    assert "Ошибка выполнения" in capsys.readouterr().err
+    assert "Runtime error" in capsys.readouterr().err
 
 
 def test_syntax_valid_but_runtime_fails(tmp_path, capsys):
     code = "print(1);\nx = 1 / 0;\n"
-    assert run_cli(tmp_path, code, "--check") == 0  # грамматика соблюдена
+    assert run_cli(tmp_path, code, "--check") == 0  # the grammar is respected
     out = capsys.readouterr().out
-    assert "корректен" in out and "1\n" not in out.replace("инструкций верхнего уровня: 2", "")
-    assert run_cli(tmp_path, code) == 1  # но выполнение падает
+    assert "correct" in out and "1\n" not in out.replace("top-level statements: 2", "")
+    assert run_cli(tmp_path, code) == 1  # but execution fails
 
 
 def test_check_does_not_execute(tmp_path, capsys):

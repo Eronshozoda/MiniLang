@@ -1,4 +1,4 @@
-"""Типы токенов и словарь языка MiniLang."""
+"""Token types and the vocabulary of MiniLang."""
 
 from __future__ import annotations
 
@@ -7,21 +7,21 @@ from enum import Enum, auto
 
 
 class TokenType(Enum):
-    # литералы и имена
+    # literals and names
     NUMBER = auto()
     ID = auto()
-    # ключевые слова
+    # keywords
     IF = auto()
     ELSE = auto()
     WHILE = auto()
     PRINT = auto()
-    # арифметика
+    # arithmetic
     PLUS = auto()
     MINUS = auto()
     STAR = auto()
     SLASH = auto()
     PERCENT = auto()
-    # присваивание и сравнение
+    # assignment and comparison
     ASSIGN = auto()
     EQ = auto()
     NEQ = auto()
@@ -29,13 +29,13 @@ class TokenType(Enum):
     GT = auto()
     LE = auto()
     GE = auto()
-    # разделители
+    # delimiters
     LPAREN = auto()
     RPAREN = auto()
     LBRACE = auto()
     RBRACE = auto()
     SEMI = auto()
-    # конец входа
+    # end of input
     EOF = auto()
 
 
@@ -78,7 +78,7 @@ RELOPS = {
 
 @dataclass(frozen=True)
 class Token:
-    """Один токен. line/col начинаются с 1."""
+    """A single token. line/col start at 1."""
 
     type: TokenType
     value: str

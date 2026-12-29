@@ -1,7 +1,7 @@
-"""Рекурсивный нисходящий парсер (LL(1)).
+"""Recursive-descent parser (LL(1)).
 
-Для КАЖДОГО правила грамматики — ровно один метод. Так код один-в-один
-соответствует грамматике из отчёта:
+There is exactly ONE method for EACH grammar rule, so the code matches
+the grammar from the report one to one:
 
     program    -> stmt*
     stmt       -> assign | print_stmt | if_stmt | while_stmt
@@ -41,7 +41,7 @@ class Parser:
         self.tokens = tokens
         self.pos = 0
 
-    # ---------- вспомогательные методы ----------
+    # ---------- helper methods ----------
     def _peek(self) -> Token:
         return self.tokens[self.pos]
 
@@ -56,15 +56,15 @@ class Parser:
 
     @staticmethod
     def _describe(tok: Token) -> str:
-        return "конец файла" if tok.type == T.EOF else repr(tok.value)
+        return "end of file" if tok.type == T.EOF else repr(tok.value)
 
     def _expect(self, ttype: T, what: str) -> Token:
         tok = self._peek()
         if tok.type != ttype:
-            raise ParseError(f"ожидалось {what}, найдено {self._describe(tok)}", tok.line, tok.col)
+            raise ParseError(f"expected {what}, found {self._describe(tok)}", tok.line, tok.col)
         return self._advance()
 
-    # ---------- правила грамматики ----------
+    # ---------- grammar rules ----------
     def parse(self) -> Program:
         statements: list[Stmt] = []
         while not self._check(T.EOF):
@@ -81,7 +81,7 @@ class Parser:
             return self._if()
         if tok.type == T.WHILE:
             return self._while()
-        raise ParseError(f"ожидалась инструкция, найдено {self._describe(tok)}", tok.line, tok.col)
+        raise ParseError(f"expected a statement, found {self._describe(tok)}", tok.line, tok.col)
 
     def _assign(self) -> Assign:
         name = self._advance()
@@ -123,7 +123,7 @@ class Parser:
         while not self._check(T.RBRACE):
             if self._check(T.EOF):
                 tok = self._peek()
-                raise ParseError("ожидалось '}', найден конец файла", tok.line, tok.col)
+                raise ParseError("expected '}', found end of file", tok.line, tok.col)
             stmts.append(self._statement())
         self._advance()  # '}'
         return stmts
@@ -133,7 +133,7 @@ class Parser:
         tok = self._peek()
         if tok.type not in RELOPS:
             raise ParseError(
-                f"ожидался оператор сравнения, найдено {self._describe(tok)}",
+                f"expected a comparison operator, found {self._describe(tok)}",
                 tok.line,
                 tok.col,
             )
@@ -145,7 +145,7 @@ class Parser:
         node = self._term()
         while self._check(T.PLUS, T.MINUS):
             op = self._advance()
-            node = BinOp(op.value, node, self._term(), op.line)  # левая ассоциативность
+            node = BinOp(op.value, node, self._term(), op.line)  # left associativity
         return node
 
     def _term(self) -> Expr:
@@ -171,4 +171,4 @@ class Parser:
         if tok.type == T.MINUS:
             self._advance()
             return UnaryOp("-", self._factor(), tok.line)
-        raise ParseError(f"ожидалось выражение, найдено {self._describe(tok)}", tok.line, tok.col)
+        raise ParseError(f"expected an expression, found {self._describe(tok)}", tok.line, tok.col)

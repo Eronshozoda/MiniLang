@@ -1,28 +1,28 @@
-# MiniLang: мини-интерпретатор на Python
+# MiniLang: a mini interpreter in Python
 
-Конвейер: `текст → [Lexer/DFA] → токены → [Parser/CFG] → AST → [Interpreter] → результат`
+Pipeline: `text -> [Lexer/DFA] -> tokens -> [Parser/CFG] -> AST -> [Interpreter] -> result`
 
-| Модуль | Папка | Ответственный | Тема курса |
+| Module | Folder | Owner | Course topic |
 |---|---|---|---|
-| 1. Лексический анализ | `lexer/` | Участник 1 | регулярки, DFA |
-| 2. Синтаксический анализ | `parsing/` | Участник 2 | CFG, парсер, AST |
-| 3. Выполнение + МТ | `interpreter/`, `turing/`, `main.py` | Участник 3 | семантика, машина Тьюринга |
+| 1. Lexical analysis | `lexer/` | Participant 1 | regular expressions, DFA |
+| 2. Syntax analysis | `parsing/` | Participant 2 | CFG, parser, AST |
+| 3. Execution + Turing machine | `interpreter/`, `turing/`, `main.py` | Participant 3 | semantics, Turing machine |
 
-(Папка называется `parsing`, а не `parser`: имя `parser` конфликтует со стандартной библиотекой Python до версии 3.10.)
+(The folder is called `parsing`, not `parser`: the name `parser` clashes with the Python standard library before version 3.10.)
 
-## Запуск
+## Running
     pip install -r requirements-dev.txt
-    python main.py examples/demo.ml              # проверка + выполнение
-    python main.py examples/demo.ml --check      # только синтаксис
+    python main.py examples/demo.ml              # check + execute
+    python main.py examples/demo.ml --check      # syntax only
     python main.py examples/demo.ml --tokens --ast
     python main.py                               # REPL
     python main.py --turing increment --tape 1011
     pytest
-    python verify.py --tests                     # самопроверка по требованиям задания
-    python docs/make_diagrams.py                 # PNG-диаграммы DFA в docs/dfa/ (нужен Graphviz)
+    python verify.py --tests                     # self-check against the assignment requirements
+    python docs/make_diagrams.py                 # PNG diagrams of the DFAs in docs/dfa/ (needs Graphviz)
 
-## Язык
-Ключевые слова: `if else while print`. Операторы: `+ - * / %`, `= == != < > <= >=`. Комментарии: `# ...`.
+## The language
+Keywords: `if else while print`. Operators: `+ - * / %`, `= == != < > <= >=`. Comments: `# ...`.
 
     program    -> stmt*
     stmt       -> assign | print_stmt | if_stmt | while_stmt
@@ -36,8 +36,8 @@
     term       -> factor (('*' | '/' | '%') factor)*
     factor     -> NUMBER | ID | '(' expr ')' | '-' factor
 
-## Контракты между модулями
+## Contracts between modules
     tokenize(source: str) -> list[Token]          # lexer.lexer
     Parser(tokens).parse() -> Program             # parsing.parser
     Interpreter().run(program) -> None            # interpreter.interpreter
-Ошибки: `LexError`, `ParseError`, `MiniRuntimeError` (все наследуют `MiniLangError`, `errors.py`).
+Errors: `LexError`, `ParseError`, `MiniRuntimeError` (all inherit from `MiniLangError`, see `errors.py`).

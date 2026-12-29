@@ -1,4 +1,4 @@
-# Факториал числа 5
+# Factorial of 5
 n = 5;
 result = 1;
 while (n > 1) {

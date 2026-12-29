@@ -69,12 +69,12 @@ def test_factorial():
 
 
 def test_division_by_zero():
-    with pytest.raises(MiniRuntimeError, match="деление на ноль"):
+    with pytest.raises(MiniRuntimeError, match="division by zero"):
         run("x = 1 / 0;")
 
 
 def test_modulo_by_zero():
-    with pytest.raises(MiniRuntimeError, match="на ноль"):
+    with pytest.raises(MiniRuntimeError, match="by zero"):
         run("x = 1 % 0;")
 
 
@@ -85,7 +85,7 @@ def test_undefined_variable_has_line():
 
 
 def test_infinite_loop_is_stopped():
-    with pytest.raises(MiniRuntimeError, match="лимит шагов"):
+    with pytest.raises(MiniRuntimeError, match="step limit"):
         run("while (1 < 2) { }", max_steps=1000)
 
 
@@ -132,7 +132,7 @@ def test_step_counter_resets_each_run():
     interp = Interpreter(output=out.append, max_steps=10)
     prog = Parser(tokenize("x = 1; x = 2; x = 3; x = 4; x = 5;")).parse()
     interp.run(prog)
-    interp.run(prog)  # второй запуск не должен упасть из-за накопления шагов
+    interp.run(prog)  # the second run must not fail because steps accumulated
 
 
 def test_unary_minus_of_variable():

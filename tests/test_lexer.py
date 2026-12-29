@@ -35,7 +35,7 @@ def test_float_and_int_numbers():
 
 
 def test_comments_and_whitespace_skipped():
-    assert types("x = 1; # комментарий\n  y = 2;") == [
+    assert types("x = 1; # comment\n  y = 2;") == [
         T.ID,
         T.ASSIGN,
         T.NUMBER,
@@ -117,12 +117,12 @@ def test_no_spaces_needed():
 
 
 def test_comment_at_end_without_newline():
-    assert types("x = 1; # конец") == [T.ID, T.ASSIGN, T.NUMBER, T.SEMI, T.EOF]
+    assert types("x = 1; # end") == [T.ID, T.ASSIGN, T.NUMBER, T.SEMI, T.EOF]
 
 
 def test_non_ascii_letter_is_error():
     with pytest.raises(LexError):
-        tokenize("ж = 1;")
+        tokenize("é = 1;")
 
 
 def test_eof_position():

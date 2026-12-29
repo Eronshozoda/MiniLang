@@ -1,9 +1,9 @@
-"""Детерминированные конечные автоматы (DFA) для лексического анализа.
+"""Deterministic finite automata (DFA) for lexical analysis.
 
-Автомат задаётся таблицей переходов (состояние, класс_символа) -> состояние.
-Если перехода нет — автомат «умирает» (неявное состояние-ловушка).
-Метод longest_match реализует принцип МАКСИМАЛЬНОГО СОВПАДЕНИЯ
-(maximal munch): берём самый длинный префикс, который автомат принимает.
+An automaton is defined by a transition table (state, symbol_class) -> state.
+If there is no transition the automaton "dies" (an implicit trap state).
+The longest_match method implements the MAXIMAL MUNCH principle
+(maximal munch): take the longest prefix that the automaton accepts.
 """
 
 from __future__ import annotations
@@ -20,10 +20,10 @@ class DFA:
     start: State
     accepting: frozenset[State]
     transitions: dict[tuple[State, str], State]
-    classify: Callable[[str], str]  # символ -> класс символа (алфавит автомата)
+    classify: Callable[[str], str]  # character -> character class (the automaton's alphabet)
 
     def longest_match(self, text: str, pos: int) -> int:
-        """Длина самого длинного принимаемого префикса text[pos:], либо 0."""
+        """Length of the longest accepted prefix of text[pos:], or 0."""
         state = self.start
         last_accept = 0
         for i in range(pos, len(text)):
@@ -36,14 +36,14 @@ class DFA:
         return last_accept
 
     def to_table(self) -> str:
-        """Текстовая таблица переходов (для отчёта)."""
-        lines = [f"DFA {self.name}: старт={self.start}, принимающие={sorted(self.accepting)}"]
+        """Text transition table (for the report)."""
+        lines = [f"DFA {self.name}: start={self.start}, accepting={sorted(self.accepting)}"]
         for (s, c), t in sorted(self.transitions.items()):
             lines.append(f"  δ({s}, {c!r}) = {t}")
         return "\n".join(lines)
 
     def to_dot(self) -> str:
-        """Описание в формате Graphviz DOT: `dot -Tpng` даёт диаграмму для отчёта."""
+        """Graphviz DOT description: `dot -Tpng` produces a diagram for the report."""
         out = [f"digraph {self.name} {{", "  rankdir=LR;", "  node [shape=circle];"]
         for s in sorted(self.accepting):
             out.append(f"  {s} [shape=doublecircle];")
@@ -54,7 +54,7 @@ class DFA:
         return "\n".join(out)
 
 
-# ---------- Идентификатор: [a-zA-Z_][a-zA-Z0-9_]* ----------
+# ---------- Identifier: [a-zA-Z_][a-zA-Z0-9_]* ----------
 def _classify_ident(ch: str) -> str:
     if ch.isascii() and (ch.isalpha() or ch == "_"):
         return "letter"
@@ -72,7 +72,7 @@ IDENT_DFA = DFA(
 )
 
 
-# ---------- Число: [0-9]+(\.[0-9]+)? ----------
+# ---------- Number: [0-9]+(\.[0-9]+)? ----------
 def _classify_number(ch: str) -> str:
     if ch.isascii() and ch.isdigit():
         return "digit"
@@ -84,11 +84,11 @@ def _classify_number(ch: str) -> str:
 NUMBER_DFA = DFA(
     name="NUMBER",
     start=0,
-    accepting=frozenset({1, 3}),  # 1 = целая часть, 3 = дробная часть
+    accepting=frozenset({1, 3}),  # 1 = integer part, 3 = fractional part
     transitions={
         (0, "digit"): 1,
         (1, "digit"): 1,
-        (1, "dot"): 2,  # после точки обязательна цифра
+        (1, "dot"): 2,  # a digit is required after the dot
         (2, "digit"): 3,
         (3, "digit"): 3,
     },
@@ -96,12 +96,12 @@ NUMBER_DFA = DFA(
 )
 
 
-# ---------- Операторы и разделители: автомат строится как префиксное дерево ----------
+# ---------- Operators and delimiters: the automaton is built as a prefix tree ----------
 def build_operator_dfa(operators: list[str]) -> DFA:
-    """Строит DFA, принимающий ровно строки из `operators`.
+    """Builds a DFA that accepts exactly the strings in `operators`.
 
-    Так `=` и `==` различаются на уровне автомата: после первого '='
-    состояние принимающее, но из него есть переход по второму '='.
+    This is how `=` and `==` are told apart at the automaton level: after the first '='
+    the state is accepting, but it has a transition on a second '='.
     """
     transitions: dict[tuple[State, str], State] = {}
     accepting: set[State] = set()

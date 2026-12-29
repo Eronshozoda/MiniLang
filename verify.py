@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Самопроверка проекта: сверяет реализацию с требованиями задания.
+"""Project self-check: compares the implementation with the assignment requirements.
 
-Запуск:  python verify.py            (быстрая проверка)
-         python verify.py --tests    (дополнительно запустить pytest)
+Usage:  python verify.py            (quick check)
+         python verify.py --tests    (also run pytest)
 """
 
 from __future__ import annotations
@@ -90,8 +90,8 @@ def check_turing() -> bool:
 
 def check_syntax_vs_execution() -> bool:
     source = "x = 1 / 0;"
-    Parser(tokenize(source)).parse()  # синтаксис корректен
-    return _raises(MiniRuntimeError, lambda: _run(source))  # но выполнение падает
+    Parser(tokenize(source)).parse()  # syntax is correct
+    return _raises(MiniRuntimeError, lambda: _run(source))  # but execution fails
 
 
 def check_infinite_loop_guard() -> bool:
@@ -100,16 +100,16 @@ def check_infinite_loop_guard() -> bool:
 
 
 CHECKS = [
-    ("Определены словарь и синтаксис языка", check_vocabulary),
-    ("Лексический анализ на конечных автоматах (DFA)", check_dfa_lexer),
-    ("Контекстно-свободная грамматика описана в парсере", check_grammar_documented),
-    ("Парсер принимает корректные и отвергает неверные программы", check_parser_validates),
-    ("Строится абстрактное синтаксическое дерево (AST)", check_ast),
-    ("Выполнение: арифметика, присваивания, условия, циклы", check_execution),
-    ("Ошибки содержат строку и столбец", check_error_positions),
-    ("Машина Тьюринга: инкремент и унарное сложение", check_turing),
-    ("Синтаксис верен, а выполнение падает (x = 1 / 0;)", check_syntax_vs_execution),
-    ("Защита от бесконечного цикла", check_infinite_loop_guard),
+    ("Vocabulary and syntax of the language are defined", check_vocabulary),
+    ("Lexical analysis with finite automata (DFA)", check_dfa_lexer),
+    ("Context-free grammar is documented in the parser", check_grammar_documented),
+    ("Parser accepts valid programs and rejects invalid ones", check_parser_validates),
+    ("Abstract syntax tree (AST) is built", check_ast),
+    ("Execution: arithmetic, assignments, conditionals, loops", check_execution),
+    ("Errors carry line and column", check_error_positions),
+    ("Turing machine: increment and unary addition", check_turing),
+    ("Syntax is valid but execution fails (x = 1 / 0;)", check_syntax_vs_execution),
+    ("Infinite-loop protection", check_infinite_loop_guard),
 ]
 
 
@@ -118,7 +118,7 @@ def run_checks() -> list[tuple[str, bool]]:
     for name, fn in CHECKS:
         try:
             ok = bool(fn())
-        except Exception:  # любая неожиданная ошибка = проверка не пройдена
+        except Exception:  # any unexpected error = the check failed
             ok = False
         results.append((name, ok))
     return results
@@ -126,15 +126,15 @@ def run_checks() -> list[tuple[str, bool]]:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    print("Проверка требований проекта MiniLang\n" + "=" * 60)
+    print("MiniLang requirement check\n" + "=" * 60)
     results = run_checks()
     for i, (name, ok) in enumerate(results, 1):
         print(f"{i:>2}. [{'OK' if ok else 'FAIL'}] {name}")
     passed = sum(ok for _, ok in results)
-    print("=" * 60 + f"\nПройдено проверок: {passed} из {len(results)}")
+    print("=" * 60 + f"\nChecks passed: {passed} of {len(results)}")
     code = 0 if passed == len(results) else 1
     if "--tests" in argv:
-        print("\nЗапуск автоматических тестов (pytest)...")
+        print("\nRunning automated tests (pytest)...")
         proc = subprocess.run([sys.executable, "-m", "pytest", "-q"], check=False)
         code = code or proc.returncode
     return code

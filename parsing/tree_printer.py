@@ -1,4 +1,4 @@
-"""Вывод AST в консоль с отступами (универсально, через dataclasses.fields)."""
+"""Prints the AST to the console with indentation (generic, via dataclasses.fields)."""
 
 from __future__ import annotations
 

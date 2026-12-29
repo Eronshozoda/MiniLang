@@ -1,8 +1,8 @@
-"""Симулятор детерминированной машины Тьюринга.
+"""Simulator of a deterministic Turing machine.
 
-МТ = (состояния, алфавит ленты, таблица переходов, старт, принимающие состояния).
-Лента бесконечна в обе стороны (хранится словарём позиция -> символ).
-Переход: (состояние, символ) -> (новое_состояние, что_записать, сдвиг L/R/N).
+TM = (states, tape alphabet, transition table, start, halting states).
+The tape is infinite in both directions (stored as a dict position -> symbol).
+Transition: (state, symbol) -> (new_state, symbol_to_write, move L/R/N).
 """
 
 from __future__ import annotations
@@ -48,9 +48,9 @@ class TuringMachine:
                 log.append(self._render(tape, head, state))
             key = (state, tape.get(head, self.blank))
             if key not in self.transitions:
-                break  # нет перехода -> машина останавливается с отказом
+                break  # no transition -> the machine halts and rejects
             if steps >= max_steps:
-                raise MiniRuntimeError(f"машина Тьюринга превысила лимит {max_steps} шагов")
+                raise MiniRuntimeError(f"Turing machine exceeded the limit of {max_steps} steps")
             state, write, move = self.transitions[key]
             tape[head] = write
             head += {"L": -1, "R": 1, "N": 0}[move]
